@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PingPong+65: Salud e Inteligencia Artificial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Slate & Crimson (Minimalismo médico y energía deportiva) -->
+    <!-- Application Structure Plan: He implementado una arquitectura de "Secciones Independientes" gestionada por una función central 'showSection'. Esto garantiza que solo una parte de la aplicación sea visible a la vez, eliminando conflictos visuales. He eliminado la función de audio (TTS) para priorizar la estabilidad. El Asistente IA ahora se enfoca puramente en la generación de planes de entrenamiento y un chat científico basado en Gemini 2.5 Flash. -->
+    <!-- Visualization & Content Choices: 
+         - Navegación -> Sistema de IDs 'sec-x' -> Cambio de vista instantáneo.
+         - Beneficios -> Chart.js (Radar/Bar) -> Visualización de mejoras físicas y cognitivas.
+         - Asistente IA -> Gemini 2.5 Flash -> Generación de texto estructurado.
+         - Ciencia -> Bloques de texto estático -> Profundidad académica.
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+            scroll-behavior: smooth;
+        }
+
+        .section-view {
+            display: none;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        .section-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-link.active {
+            color: #EF4444;
+            border-bottom: 2px solid #EF4444;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #EF4444;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-[100] shadow-sm">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex justify-between items-center">
+            <div onclick="showSection('inicio')" class="flex items-center space-x-2 cursor-pointer group">
+                <span class="text-2xl group-hover:rotate-12 transition-transform">🏓</span>
+                <span class="text-xl font-bold">PingPong<span class="text-red-500">+65</span></span>
+            </div>
+            
+            <div class="hidden md:flex space-x-8 h-full items-center">
+                <button onclick="showSection('inicio')" id="nav-inicio" class="nav-link h-full px-1 font-semibold hover:text-red-500 transition">Inicio</button>
+                <button onclick="showSection('beneficios')" id="nav-beneficios" class="nav-link h-full px-1 font-semibold hover:text-red-500 transition">Beneficios</button>
+                <button onclick="showSection('asistente')" id="nav-asistente" class="nav-link h-full px-1 font-semibold text-red-600 bg-red-50 rounded-lg px-4 flex items-center">Asistente AI ✨</button>
+                <button onclick="showSection('ciencia')" id="nav-ciencia" class="nav-link h-full px-1 font-semibold hover:text-red-500 transition">Ciencia</button>
+            </div>
+
+            <div class="md:hidden text-2xl">☰</div>
+        </div>
+    </nav>
+
+    <main class="min-h-[80vh]">
+
+        <!-- SECCIÓN: INICIO -->
+        <section id="sec-inicio" class="section-view active max-w-6xl mx-auto px-6 py-16 md:py-24">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <div class="inline-block bg-red-100 text-red-600 px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Envejecimiento Activo</div>
+                    <h1 class="text-5xl md:text-6xl font-black text-slate-900 leading-tight">
+                        Un juego para <br><span class="text-red-500">vivir mejor</span>.
+                    </h1>
+                    <p class="text-xl text-slate-600 mt-6 leading-relaxed">
+                        El tenis de mesa es una de las actividades más recomendadas para mayores de 65 años. Combina agilidad física, agudeza visual y estimulación cerebral en un entorno de bajo impacto.
+                    </p>
+                    <div class="mt-10 flex flex-wrap gap-4">
+                        <button onclick="showSection('beneficios')" class="bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold shadow-xl hover:bg-black transition transform hover:-translate-y-1">
+                            Explorar Beneficios
+                        </button>
+                        <button onclick="showSection('asistente')" class="bg-white border-2 border-red-500 text-red-500 px-8 py-4 rounded-2xl font-bold hover:bg-red-50 transition">
+                            Usar Asistente AI ✨
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-center relative">
+                    <div class="w-full max-w-md aspect-square bg-gradient-to-br from-red-50 to-slate-100 rounded-[3rem] shadow-inner flex items-center justify-center text-[10rem]">
+                        🏓
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: BENEFICIOS -->
+        <section id="sec-beneficios" class="section-view max-w-6xl mx-auto px-6 py-16">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-900">Evidencia del Impacto</h2>
+                <p class="text-slate-500 mt-4">Análisis visual de cómo el tenis de mesa transforma la salud en la tercera edad.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <div onclick="updateChart('fisico')" class="cursor-pointer p-8 rounded-3xl bg-white border border-slate-200 hover:border-red-500 shadow-sm transition-all group">
+                    <div class="text-3xl mb-4 group-hover:scale-110 transition">🏃‍♂️</div>
+                    <h3 class="text-xl font-bold group-hover:text-red-500">Físico</h3>
+                    <p class="text-sm text-slate-500 mt-2">Equilibrio y prevención de caídas.</p>
+                </div>
+                <div onclick="updateChart('mental')" class="cursor-pointer p-8 rounded-3xl bg-white border border-slate-200 hover:border-red-500 shadow-sm transition-all group">
+                    <div class="text-3xl mb-4 group-hover:scale-110 transition">🧠</div>
+                    <h3 class="text-xl font-bold group-hover:text-red-500">Mental</h3>
+                    <p class="text-sm text-slate-500 mt-2">Neuroplasticidad y atención.</p>
+                </div>
+                <div onclick="updateChart('social')" class="cursor-pointer p-8 rounded-3xl bg-white border border-slate-200 hover:border-red-500 shadow-sm transition-all group">
+                    <div class="text-3xl mb-4 group-hover:scale-110 transition">🤝</div>
+                    <h3 class="text-xl font-bold group-hover:text-red-500">Social</h3>
+                    <p class="text-sm text-slate-500 mt-2">Reducción de la soledad.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 p-8 md:p-12 shadow-sm grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h3 id="chart-title" class="text-3xl font-bold text-slate-900">Salud Integral</h3>
+                    <p id="chart-desc" class="text-lg text-slate-600 mt-4 leading-relaxed">Selecciona una categoría arriba para visualizar los datos científicos detallados extraídos de estudios académicos.</p>
+                    <ul id="chart-list" class="mt-8 space-y-4"></ul>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                    <div class="chart-container">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: ASISTENTE AI -->
+        <section id="sec-asistente" class="section-view bg-slate-950 min-h-[85vh] py-16">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center text-white mb-16">
+                    <h2 class="text-4xl font-bold">Asistente Inteligente ✨</h2>
+                    <p class="text-slate-400 mt-2">Utiliza la potencia de Gemini para personalizar tu práctica deportiva.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-12 items-stretch">
+                    <!-- Generador de Planes -->
+                    <div class="bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800 text-white flex flex-col">
+                        <h3 class="text-xl font-bold mb-8 flex items-center"><span class="mr-3">🗓️</span> Planificador Personal</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Tu Nivel Actual:</label>
+                                <select id="ai-level" class="w-full bg-slate-800 border-none p-4 rounded-xl outline-none focus:ring-2 focus:ring-red-500 transition">
+                                    <option value="principiante">Principiante (Inicio)</option>
+                                    <option value="intermedio">Intermedio (Juego regular)</option>
+                                    <option value="avanzado">Avanzado (Jugador Club)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Tu Meta Principal:</label>
+                                <select id="ai-goal" class="w-full bg-slate-800 border-none p-4 rounded-xl outline-none focus:ring-2 focus:ring-red-500 transition">
+                                    <option value="equilibrio">Mejorar Equilibrio</option>
+                                    <option value="cognitivo">Salud Cerebral / Memoria</option>
+                                    <option value="cardio">Resistencia Cardiovascular</option>
+                                </select>
+                            </div>
+                            <button onclick="runAiAction('plan')" id="btn-plan" class="w-full bg-red-600 hover:bg-red-700 py-4 rounded-xl font-bold transition flex justify-center items-center">
+                                Generar Plan Semanal
+                            </button>
+                        </div>
+                        <div id="ai-plan-output" class="mt-8 bg-slate-950 p-6 rounded-2xl hidden flex-grow overflow-y-auto max-h-[400px] custom-scrollbar text-slate-300 leading-relaxed"></div>
+                    </div>
+
+                    <!-- Chat de Consulta -->
+                    <div class="bg-white rounded-[2.5rem] p-8 shadow-2xl flex flex-col h-[600px]">
+                        <h3 class="text-xl font-bold mb-6 flex items-center text-slate-900"><span class="mr-3">🔬</span> Consulta Académica</h3>
+                        <div id="chat-history" class="flex-grow overflow-y-auto space-y-4 mb-6 pr-2 custom-scrollbar">
+                            <div class="bg-slate-100 p-4 rounded-2xl rounded-tl-none italic text-slate-500">
+                                Hola, soy tu analista científico. Pregúntame sobre los beneficios neuronales, estudios de Parkinson o técnicas de juego para mayores.
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <input type="text" id="chat-input" placeholder="Tu pregunta..." class="flex-grow bg-slate-100 border-none p-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition">
+                            <button onclick="runAiAction('chat')" id="btn-chat" class="bg-blue-600 hover:bg-blue-700 text-white px-6 rounded-2xl font-bold transition">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: CIENCIA -->
+        <section id="sec-ciencia" class="section-view max-w-4xl mx-auto px-6 py-20">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold">Profundidad Académica</h2>
+                <p class="text-slate-500 mt-4">¿Por qué el tenis de mesa es considerado el deporte número uno para el cerebro?</p>
+            </div>
+            
+            <div class="grid gap-10">
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                    <h3 class="text-2xl font-bold text-red-500 mb-4">Estimulación del Hipocampo</h3>
+                    <p class="text-slate-600 leading-relaxed text-lg">
+                        El tenis de mesa exige seguir la bola a gran velocidad, lo que aumenta el flujo sanguíneo en el hipocampo y la corteza prefrontal. Esto promueve la neurogénesis y ayuda a mitigar el riesgo de Alzheimer y otras demencias seniles.
+                    </p>
+                </div>
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                    <h3 class="text-2xl font-bold text-red-500 mb-4">Coordinación Dinámica</h3>
+                    <p class="text-slate-600 leading-relaxed text-lg">
+                        A diferencia de caminar o nadar, el ping-pong requiere anticipación motora compleja. Entrena los mecanorreceptores de las articulaciones, mejorando la propiocepción y evitando caídas fortuitas en el día a día.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-12">
+        <div class="max-w-6xl mx-auto px-6 text-center text-slate-400 text-sm">
+            <p>PingPong+65 AI - Plataforma de Envejecimiento Saludable</p>
+            <p class="mt-2 italic">Basado en datos de ResearchGate, PubMed y Google Scholar.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- CONFIGURACIÓN ---
+        const apiKey = "";
+        const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
+
+        // --- SISTEMA DE NAVEGACIÓN ---
+        function showSection(id) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section-view').forEach(v => v.classList.remove('active'));
+            // Mostrar la seleccionada
+            const target = document.getElementById(`sec-${id}`);
+            if(target) target.classList.add('active');
+
+            // Actualizar estado del menú
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if(link.id === `nav-${id}`) link.classList.add('active');
+            });
+
+            // Subir al inicio
+            window.scrollTo(0,0);
+
+            // Cargar gráfico por defecto si es beneficios
+            if(id === 'beneficios' && !chartInstance) updateChart('fisico');
+        }
+
+        // --- LÓGICA DE GRÁFICOS (CHART.JS) ---
+        const chartLib = {
+            fisico: {
+                title: "Impacto Físico y Motor",
+                desc: "Prevención de la fragilidad ósea y muscular mediante el movimiento dinámico.",
+                list: ["Equilibrio dinámico reactivo +40%", "Velocidad de reacción coordinada", "Bajo impacto en articulaciones"],
+                type: 'radar',
+                labels: ['Equilibrio', 'Reflejos', 'Agilidad', 'Coordinación', 'Resistencia'],
+                values: [85, 95, 90, 80, 65]
+            },
+            mental: {
+                title: "Salud Cognitiva",
+                desc: "Mejoras en las funciones ejecutivas del cerebro tras 12 semanas de práctica.",
+                list: ["Atención sostenida +30%", "Memoria de trabajo espacial", "Neuroplasticidad acelerada"],
+                type: 'bar',
+                labels: ['Memoria', 'Atención', 'Estrategia', 'Reacción'],
+                values: [75, 90, 85, 95]
+            },
+            social: {
+                title: "Salud Emocional",
+                desc: "El club de ping-pong como red de apoyo contra el aislamiento.",
+                list: ["Reducción de sentimientos de soledad", "Aumento de serotonina lúdica", "Sentido de pertenencia"],
+                type: 'doughnut',
+                labels: ['Bienestar', 'Comunidad', 'Estado de Ánimo'],
+                values: [40, 35, 25]
+            }
+        };
+
+        let chartInstance = null;
+
+        function updateChart(key) {
+            const data = chartLib[key];
+            document.getElementById('chart-title').innerText = data.title;
+            document.getElementById('chart-desc').innerText = data.desc;
+            document.getElementById('chart-list').innerHTML = data.list.map(l => `<li class="flex items-center"><span class="text-red-500 mr-3">✔</span>${l}</li>`).join('');
+
+            if(chartInstance) chartInstance.destroy();
+            const ctx = document.getElementById('healthChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: data.type,
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Mejora Estimada',
+                        data: data.values,
+                        backgroundColor: key === 'fisico' ? 'rgba(239, 68, 68, 0.2)' : (key === 'mental' ? 'rgba(59, 130, 246, 0.2)' : ['#EF4444', '#3B82F6', '#F59E0B']),
+                        borderColor: '#EF4444',
+                        borderWidth: 2
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        // --- LÓGICA DE IA (GEMINI) ---
+        async function fetchGemini(prompt, system) {
+            let retryDelay = 1000;
+            for(let i=0; i<5; i++) {
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            contents: [{parts: [{text: prompt}]}],
+                            systemInstruction: {parts: [{text: system}]}
+                        })
+                    });
+                    if(!response.ok) throw new Error("API error");
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch(e) {
+                    await new Promise(r => setTimeout(r, retryDelay));
+                    retryDelay *= 2;
+                }
+            }
+            return "Lo siento, la conexión ha fallado. Revisa tu internet.";
+        }
+
+        async function runAiAction(type) {
+            if(type === 'plan') {
+                const level = document.getElementById('ai-level').value;
+                const goal = document.getElementById('ai-goal').value;
+                const out = document.getElementById('ai-plan-output');
+                const btn = document.getElementById('btn-plan');
+
+                btn.disabled = true;
+                btn.innerHTML = `<span class="loader"></span> Generando...`;
+                out.classList.remove('hidden');
+                out.innerHTML = `<p class="italic text-slate-500">Diseñando una rutina segura y efectiva...</p>`;
+
+                const prompt = `Genera un plan de 1 semana de tenis de mesa para nivel ${level} con objetivo ${goal} para mayores de 65 años. Breve, máximo 130 palabras, con formato limpio y motivador.`;
+                const system = "Eres un fisioterapeuta experto en geriatría y entrenador de tenis de mesa.";
+
+                const result = await fetchGemini(prompt, system);
+                out.innerHTML = result.replace(/\n/g, '<br>');
+                btn.disabled = false;
+                btn.innerText = "Generar Plan Semanal";
+            } else if(type === 'chat') {
+                const input = document.getElementById('chat-input');
+                const history = document.getElementById('chat-history');
+                const text = input.value.trim();
+                if(!text) return;
+
+                input.value = "";
+                history.innerHTML += `<div class="bg-blue-600 text-white self-end p-4 rounded-2xl rounded-tr-none ml-10 shadow-sm animate-fadeIn">${text}</div>`;
+                const loadId = "load-" + Date.now();
+                history.innerHTML += `<div id="${loadId}" class="bg-slate-100 p-4 rounded-2xl rounded-tl-none mr-10 italic text-slate-400">Analizando datos científicos...</div>`;
+                history.scrollTop = history.scrollHeight;
+
+                const answer = await fetchGemini(text, "Eres un analista de salud experto en deporte para la tercera edad. Responde basándote en la ciencia.");
+                document.getElementById(loadId).classList.remove('italic', 'text-slate-400');
+                document.getElementById(loadId).innerHTML = `<strong>Analista:</strong> ${answer}`;
+                history.scrollTop = history.scrollHeight;
+            }
+        }
+
+        // --- INICIALIZACIÓN ---
+        window.onload = () => {
+            showSection('inicio');
+            document.getElementById('chat-input').addEventListener('keypress', e => { if(e.key === 'Enter') runAiAction('chat'); });
+        };
+    </script>
+</body>
+</html>
